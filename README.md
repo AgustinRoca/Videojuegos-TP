@@ -40,5 +40,5 @@ del editor. El juego en sí no se prueba.
 
 ## Licencia
 
-El código está bajo la [licencia MIT](LICENSE). Los assets de terceros (modelos, texturas, cielos y efectos en
-`Assets/Downloaded`, `Assets/SciFiWarriorPBRHPPolyart` y `Assets/Standard Assets`) mantienen sus propias licencias.
+El código está bajo la [licencia MIT](LICENSE). Los modelos, texturas, cielos, fuentes y sonidos de terceros mantienen
+sus propias licencias: [CREDITS.md](CREDITS.md) dice de dónde salió cada uno.

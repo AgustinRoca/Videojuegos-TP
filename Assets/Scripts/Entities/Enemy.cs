@@ -19,7 +19,8 @@ public class Enemy : Actor
     private Vector3 playerLastPosition;                       //  Last position of the player
 
     private EnemyBehaviourStates state;
-    private float timeLeavingThePlayerAlone = 3;  // tres segundos
+    private const float LeavePlayerAloneTime = 3;  // tres segundos
+    private float timeLeavingThePlayerAlone = LeavePlayerAloneTime;
     public Animator animator;
 	private SoundEffectController _soundFxController;
     [SerializeField] private List<AudioClip> _zombieClips = new List<AudioClip>();
@@ -77,7 +78,7 @@ public class Enemy : Actor
                 timeLeavingThePlayerAlone -= Time.deltaTime;
                 if (timeLeavingThePlayerAlone <= 0)
                 {
-                    timeLeavingThePlayerAlone = 1;
+                    timeLeavingThePlayerAlone = LeavePlayerAloneTime;
                     state = EnemyBehaviourStates.chasing;
                 }
             }

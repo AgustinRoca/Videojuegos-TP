@@ -39,7 +39,7 @@ public class EnemySpawnerManager : MonoBehaviour
     {
         int currentScore = GlobalData.instance.Score;
         float timeInWave = Time.time - startWaveTime;
-        if((currentScore == scoreToNextWave  || (timeInWave > (maxWaveTime * zombiesToCreate))) && !finishedWave) { // mato a todos los zombies de la wave
+        if((currentScore >= scoreToNextWave  || (timeInWave > (maxWaveTime * zombiesToCreate))) && !finishedWave) { // mato a todos los zombies de la wave
             finishedWaveTime = Time.time;
             finishedWave = true;
         }
@@ -95,12 +95,12 @@ public class EnemySpawnerManager : MonoBehaviour
     }
 
     private EnemyFactory.eEnemy chooseZombie(float rand){
-        float accum = probabilities[0];
+        float accum = 0f;
         for(int i=0; i<probabilities.Length; i++){
+            accum += probabilities[i];
             if(rand < accum){
                 return zombies[i];
             }
-            accum += probabilities[i+1];
         }
         return zombies[probabilities.Length - 1];
     }

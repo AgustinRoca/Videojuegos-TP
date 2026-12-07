@@ -14,7 +14,12 @@ public class GlobalData : MonoBehaviour
 
     private void Awake()
     {
-        if (instance != null) Destroy(this.gameObject);
+        // El menú principal crea otra copia cada vez que se vuelve a él: se descarta y queda la primera
+        if (instance != null)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
         instance = this;
 
         DontDestroyOnLoad(this);

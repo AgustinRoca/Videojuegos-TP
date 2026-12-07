@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Compila los scripts propios contra las DLL de UnityEngine 2021.3.8f1 de la imagen del editor de GameCI, sin abrir
+  # Unity, y prueba el ranking con el Mono del editor
+  compile:
+    runs-on: ubuntu-latest
+    container: unityci/editor:ubuntu-2021.3.8f1-base-3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /Assets/Scripts/
+            /Assets/Database/
+            /Assets/Plugins/Mono.Data.Sqlite.dll
+            /Tests/
+      - run: bash .github/compile.sh /tmp/Scripts.dll Assets/Scripts Assets/Database -r:Assets/Plugins/Mono.Data.Sqlite.dll
+      - run: >-
+          bash .github/compile.sh /tmp/RankingTests.exe Assets/Database/Database.cs
+          Assets/Scripts/Models/RankingModel.cs Tests -r:Assets/Plugins/Mono.Data.Sqlite.dll
+      - name: Ranking test
+        run: |
+          apt-get update -qq && apt-get install -y -qq libsqlite3-dev > /dev/null
+          cp Assets/Plugins/Mono.Data.Sqlite.dll /tmp/
+          MONO_PATH=/opt/unity/Editor/Data/Managed/UnityEngine /opt/unity/Editor/Data/MonoBleedingEdge/bin/mono /tmp/RankingTests.exe

@@ -10,7 +10,11 @@ public class EventManager : MonoBehaviour
     #region UNITY_EVENTS
     private void Awake()
     {
-        if (instance != null) Destroy(this);
+        if (instance != null)
+        {
+            Destroy(this);
+            return;
+        }
         instance = this;
     }
     #endregion

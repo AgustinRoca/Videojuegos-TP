@@ -10,6 +10,7 @@ public class ScoreManager : MonoBehaviour
     void Start()
     {
         _text.text = "0";
+        GlobalData.instance.SetScoreField(0);
         EventManager.instance.OnScoreChange += OnScoreChange;
 
     }

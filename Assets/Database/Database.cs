@@ -9,27 +9,41 @@ public class Database
     private string _connectionPath;
     private IDbConnection _connection;
 
-    public Database()
+    // El ranking se guarda donde Unity guarda los datos del jugador (en Windows,
+    // %USERPROFILE%\AppData\LocalLow\DefaultCompany\TP-Videojuegos)
+    public Database() : this($"{Application.persistentDataPath}/GameDb.s3db") { }
+
+    public Database(string path)
     {
-        this._connectionPath = $"URI=file:{Application.dataPath}/GameDb.s3db"; 
+        this._connectionPath = $"URI=file:{path}";
         this._connection = new SqliteConnection(_connectionPath);
 
         //DropTableRanking();
         CreateTableRanking();
     }
 
-    private void PostQuery(string query)
+    // Ejecuta una consulta que no devuelve filas. Los valores van como parámetros (@nombre), nunca dentro del texto
+    private void PostQuery(string query, Dictionary<string, object> parameters = null)
     {
         try
         {
             _connection.Open();
 
-            IDbCommand command = _connection.CreateCommand();
-            command.CommandText = query;
-            command.ExecuteReader();
-
-            command.Dispose();
-            command = null;
+            using (IDbCommand command = _connection.CreateCommand())
+            {
+                command.CommandText = query;
+                if (parameters != null)
+                {
+                    foreach (var pair in parameters)
+                    {
+                        IDbDataParameter parameter = command.CreateParameter();
+                        parameter.ParameterName = pair.Key;
+                        parameter.Value = pair.Value;
+                        command.Parameters.Add(parameter);
+                    }
+                }
+                command.ExecuteNonQuery();
+            }
         }
         catch (System.Exception e)
         {
@@ -59,10 +73,8 @@ public class Database
 
     public void AddRankingRecord(RankingModel record)
     {
-        string query = $"INSERT INTO Ranking " +
-                        $"(Name, Score) " +
-                        $"VALUES ('{record.Name}', {record.Score})";
-        PostQuery(query);
+        string query = "INSERT INTO Ranking (Name, Score) VALUES (@name, @score)";
+        PostQuery(query, new Dictionary<string, object> { { "@name", record.Name }, { "@score", record.Score } });
     }
 
     public List<RankingModel> GetAllRecords()
@@ -85,7 +97,6 @@ public class Database
                     response.GetInt32(1));
 
                 records.Add(record);
-                Debug.Log($"Record found: {record.Name}, {record.Score}");
             }
 
             response.Close();

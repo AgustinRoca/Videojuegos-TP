@@ -9,12 +9,13 @@ public class ShotgunBullet : Bullet {
         if(LayerTarget.Contains(collider.gameObject.layer)){ //Me fijo si es destruible..
             IDamageable damageable = collider.GetComponent<IDamageable>();
             damageable?.TakeDamage(Owner.Damage);
-            if(collider.GetComponent<Enemy>() != null){
-                Enemy enemy = collider.GetComponent<Enemy>();
+            // Las paredes y cercas también están en las capas objetivo: frenan el perdigón pero no se empujan
+            Enemy enemy = collider.GetComponent<Enemy>();
+            Boss boss = collider.GetComponent<Boss>();
+            if(enemy != null){
                 enemy.Push(transform.forward, 50);
-            } else {
-                Boss enemy = collider.GetComponent<Boss>();
-                enemy.Push(transform.forward, 50);
+            } else if(boss != null){
+                boss.Push(transform.forward, 50);
             }
             Destroy(this.gameObject);
         }

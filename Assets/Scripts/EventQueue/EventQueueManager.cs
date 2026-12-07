@@ -16,8 +16,12 @@ public class EventQueueManager : MonoBehaviour
 
     private void Awake()
     {
-        if(instance != null) Destroy(this.gameObject);
-        instance = this; 
+        if(instance != null)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+        instance = this;
     }
     private void Update()
     {
